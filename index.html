@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orangotango Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brown-dark:  #3B1205;
+            --brown-mid:   #58230C;
+            --orange:      #C85B1D;
+            --skin:        #E3C3A2;
+            --cream:       #FEF2E6;
+            --form-bg:     #FFF9F4;
+            --accent:      #C85B1D;
+            --border:      #D4956A;
+            --input-bg:    #FEF5EC;
+            --page-bg:     #F2E4D2;
+        }
+        html, body {
+            width: 100%; height: 100%;
+            background: var(--page-bg);
+            background-image:
+                radial-gradient(ellipse at 20% 20%, rgba(200,91,29,.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(88,35,12,.08) 0%, transparent 50%);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+        }
+        form {
+            position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%,-50%);
+            display: block; width: 100%; max-width: 400px; padding: 30px 25px;
+            background-color: var(--form-bg);
+            margin: 0; padding: 2.25em;
+            box-sizing: border-box;
+            border: solid 2px var(--border);
+            border-radius: 1.2em;
+            box-shadow: 0 4px 24px rgba(88,35,12,.13), 0 1px 4px rgba(88,35,12,.08);
+        }
+        form .svgContainer {
+            position: relative; width: 200px; height: 200px;
+            margin: 0 auto 1.25em; border-radius: 50%; pointer-events: none;
+        }
+        form .svgContainer div {
+            position: relative; width: 100%; height: 0;
+            overflow: hidden; border-radius: 50%; padding-bottom: 100%;
+        }
+        form .svgContainer .mySVG {
+            position: absolute; left: 0; top: 0;
+            width: 100%; height: 100%; pointer-events: none;
+        }
+        form .svgContainer:after {
+            content: ""; position: absolute; top: 0; left: 0; z-index: 10;
+            width: inherit; height: inherit; box-sizing: border-box;
+            border: solid 3px #C85B1D; border-radius: 50%;
+        }
+        form .inputGroup { margin: 0 0 1.75em; padding: 0; position: relative; }
+        form .inputGroup:last-of-type { margin-bottom: 0; }
+        form label {
+            margin: 0 0 10px; display: block; font-size: 1.1em;
+            color: var(--brown-mid); font-weight: 800;
+            letter-spacing: .02em; text-transform: uppercase;
+        }
+        form input[type=email], form input[type=text], form input[type=password] {
+            display: block; margin: 0; padding: 0.875em 1em 0;
+            background-color: var(--input-bg); border: solid 2px var(--border);
+            border-radius: 8px; -webkit-appearance: none;
+            box-sizing: border-box; width: 100%; height: 65px;
+            font-size: 1.45em; color: var(--brown-dark);
+            font-weight: 700; font-family: inherit;
+            transition: box-shadow .2s linear, border-color .25s ease-out;
+        }
+        form input[type=email]:focus, form input[type=text]:focus, form input[type=password]:focus {
+            outline: none; box-shadow: 0px 2px 12px rgba(200,91,29,.18);
+            border-color: var(--orange);
+        }
+        form button {
+            display: block; margin: 0; padding: .65em 1em 1em;
+            background-color: var(--orange); border: none; border-radius: 8px;
+            box-sizing: border-box; width: 100%; height: 65px;
+            font-size: 1.45em; color: #FFF; font-weight: 800;
+            font-family: inherit; letter-spacing: .03em;
+            transition: background-color .2s ease-out, transform .1s ease; cursor: pointer;
+        }
+        form button:hover { background-color: var(--brown-mid); }
+        form button:active { transform: scale(.98); }
+        form .inputGroup1 .helper { position: absolute; z-index: 1; font-family: inherit; }
+        form .inputGroup1 .helper1 {
+            top: 0; left: 0; transform: translate(1em,2.2em) scale(1);
+            transform-origin: 0 0; color: var(--orange); font-size: 1.45em;
+            font-weight: 400; opacity: .55; pointer-events: none;
+            transition: transform .2s ease-out, opacity .2s linear;
+        }
+        form .inputGroup1.focusWithText .helper { transform: translate(1em,1.55em) scale(.6); opacity: 1; }
+        form .inputGroup2 input[type=password] { padding: .4em 1em .5em; }
+        form .inputGroup2 input[type=text] { padding: .025em 1em 0; }
+        form .inputGroup2 #showPasswordToggle {
+            display: block; padding: 0 0 0 1.45em;
+            position: absolute; top: .25em; right: 0;
+            font-size: 1em; color: var(--brown-mid); font-weight: 700;
+        }
+        form .inputGroup2 #showPasswordToggle input { position: absolute; z-index: -1; opacity: 0; }
+        form .inputGroup2 #showPasswordToggle .indicator {
+            position: absolute; top: 0; left: 0;
+            height: .85em; width: .85em;
+            background-color: var(--input-bg); border: solid 2px var(--border); border-radius: 3px;
+        }
+        form .inputGroup2 #showPasswordToggle .indicator:after {
+            content: ""; position: absolute; left: .25em; top: .025em;
+            width: .2em; height: .5em; border: solid var(--orange);
+            border-width: 0 3px 3px 0; transform: rotate(45deg); visibility: hidden;
+        }
+        form .inputGroup2 #showPasswordToggle input:checked ~ .indicator:after { visibility: visible; }
+        form .inputGroup2 #showPasswordToggle input:focus ~ .indicator,
+        form .inputGroup2 #showPasswordToggle input:hover ~ .indicator { border-color: var(--orange); }
+    </style>
+</head>
+<body>
+<form>
+    <div class="svgContainer">
+        <div>
+            <svg class="mySVG" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 200">
+                <defs>
+                    <circle id="armMaskPath" cx="100" cy="100" r="100"/>
+                    <clipPath id="armMask"><use xlink:href="#armMaskPath" overflow="visible"/></clipPath>
+                </defs>
+                <g clip-path="url(#clip0_main)">
+
+                <!-- BG circle -->
+                <circle cx="100" cy="100" r="100" fill="#FEF2E6"/>
+
+                <!-- ══ BODY (dark fur + orange fur + skin belly) — exact Figma export ══ -->
+                <g class="body">
+                    <!-- dark fur silhouette -->
+                    <path d="M110.544 12C110.803 12.0786 111.166 12.345 111.413 12.5037C112.128 13.9528 110.693 18.6034 110.243 20.4133C112.953 19.4729 125.088 15.8558 126.747 18.4817C126.55 20.0665 122.508 24.4808 121.275 25.9498C131.352 30.7907 141.017 41.645 144.749 52.1468C147.275 59.2551 146.128 61.1843 151.245 67.5868C153.327 68.0658 155.004 68.6474 156.743 69.9156C159.368 71.8258 161.101 74.718 161.548 77.93C162.007 81.1333 161.152 84.3854 159.177 86.95C156.74 90.1125 153.887 91.1597 150.146 91.6524C150.164 91.7631 150.179 91.8742 150.197 91.9855C150.465 93.9204 151.108 96.2268 150.006 97.6869C149.253 97.7307 149.074 97.7122 148.416 98.0689C148.198 98.7955 148.007 112.672 147.82 115.091C156.201 115.18 164.619 114.528 172.75 116.827C177.128 118.066 187.157 122.677 189.457 126.705C189.537 127.769 189.665 127.389 189.016 128.144C187.872 128.593 186.305 128.174 185.045 127.964C188.42 130.029 197.013 135.999 198.029 139.953C197.302 142.021 193.272 139.939 191.792 139.379C193.749 142.033 202.633 155.834 198.592 157.887C197.499 157.647 195.119 156.171 194.014 155.538C195.562 163.958 195.238 171.909 195.232 180.424C195.25 188.03 195.223 195.636 195.154 203.241C161.414 203.615 126.881 203.248 93.0658 203.243C63.6732 203.238 33.8332 202.978 4.477 203.316C4.186 197.017 4.36322 189.567 4.32182 183.174C4.26374 174.196 3.88428 164.374 5.45158 155.602C4.13061 156.391 1.83298 158.188 0.417588 157.662C-1.76298 153.987 5.16534 142.529 8.06343 139.449C6.36181 140.006 3.23615 141.456 1.68375 140.472L1.53304 139.79C2.81053 135.855 10.9532 130.102 14.4884 128.038C12.7138 128.256 11.2043 128.8 9.87318 127.467C10.0373 125.033 15.4016 122.087 17.4041 120.874C28.2143 114.325 39.7259 115.062 51.8408 115.109C51.6632 112.165 51.4634 109.224 51.3478 106.276C51.2457 103.667 51.5724 100.598 51.1748 98.0677C50.3316 98.0361 50.2252 98.0263 49.55 97.5274C48.4131 95.683 49.0624 93.8531 49.4216 91.6449C46.861 91.3666 45.0313 90.9049 42.8802 89.3894C40.2323 87.5614 38.45 84.7284 37.949 81.5512C36.8845 74.8713 41.1518 68.8192 47.8957 67.822C49.1881 66.1041 50.4927 64.5666 51.8819 62.9261C54.2224 48.3058 61.5862 36.3284 74.1445 28.2345C76.1967 26.9119 81.0418 25.1137 82.5692 23.8122C86.5116 20.4517 88.2865 17.2207 93.4128 15.1286C94.1714 16.6509 95.2178 19.6983 95.8528 21.3924C100.767 16.4795 104.345 14.7538 110.544 12Z" fill="#58230C" stroke="#58230C" stroke-width="2"/>
+                    <!-- orange body (no stroke — dark silhouette underneath provides the outline) -->
+                    <path d="M147.245 117.453C161.155 117.407 173.45 116.404 185.161 125.658C183.33 125.488 179.309 124.748 178.132 126.352C178.737 128.386 185.117 130.253 187.595 132.214C190.273 134.332 191.357 135.156 193.796 137.71L192.212 137.439C190.916 137.224 188.572 136.641 187.476 137.424C187.175 138.99 188.336 139.559 189.593 140.833C193.716 145.012 195.184 148.884 196.915 154.387C195.378 153.622 193.063 152.094 191.586 153.342C191.422 155.598 192.84 161.199 192.822 164.486C192.766 176.239 193.343 189.213 192.783 200.89L167.639 201.002C168.083 190.803 167.341 182.857 164.919 172.861C164.559 171.368 163.594 167.919 162.313 167.145L161.834 167.297C161.709 167.514 161.563 167.775 161.39 168.079C161.723 170.919 163.466 175.873 164.005 178.607C165.542 186.393 165.893 193.101 165.569 200.926C159.528 200.923 153.488 200.966 147.447 201.054C150.78 196.047 152.359 192.229 153.625 186.355C154.706 178.851 154.28 170.29 150.116 163.707C148.067 160.429 145.103 157.819 141.592 156.199C127.649 149.814 116.992 162.441 103.565 162.553C94.6696 162.545 86.8472 156.876 78.4221 154.967C66.3761 152.237 55.7005 160.042 53.3713 171.919C51.2197 182.892 53.276 191.741 59.3179 201.011L39.6657 200.957C39.2421 191.323 40.0175 182.189 42.8015 173.004C43.2789 171.427 44.3902 168.389 43.2748 167.1L42.6433 167.382C41.252 169.188 41.2246 170.211 40.6075 172.281C37.7502 181.867 37.352 191.014 37.5277 200.937C27.4255 201.16 16.6921 200.99 6.57706 200.83C6.67625 188.29 6.38345 175.586 6.78823 163.061C6.88116 160.183 7.78188 156.736 8.0839 153.688C7.72022 152.951 7.9597 153.2 7.01193 152.825C5.63139 152.82 4.16773 153.632 2.87744 154.216C4.08046 148.905 6.62651 143.778 10.764 140.139C11.4386 139.545 11.908 139.052 12.2922 138.238C11.9777 136.126 7.64426 137.324 5.97927 137.555C9.99073 133.228 14.7867 130.287 20.1031 127.927C21.2153 127.433 21.6135 127.3 21.3782 126.098C20.1335 124.963 16.2018 125.427 14.3826 125.502C21.7177 120.558 27.9539 118.238 36.829 117.568C41.9746 117.321 47.6124 117.455 52.7998 117.485C53.4711 120.189 56.917 129.297 60.1367 129.323C60.9734 128.562 61.0073 125.386 61.1941 123.85C67.8436 133.769 77.7344 137.299 89.3217 138.762C92.6157 139.178 97.6806 139.873 100.929 139.761C111.023 139.414 122.169 137.645 130.875 132.312C134.428 130.088 136.111 127.12 139.024 124.845C139.885 125.908 138.56 128.555 140.379 129.33C144.079 128.182 146.396 120.83 147.245 117.453Z" fill="#C85B1D"/>
+                    <!-- orange inner fur (no stroke) -->
+                    <path d="M108.721 15.3271C109.007 17.7642 106.413 21.7022 107.977 23.5068C108.998 23.7006 110.446 22.9933 111.429 22.6191C115.274 21.1533 119.08 20.3841 123.164 19.9132C121.985 21.3236 117.097 26.6041 117.365 27.9109C118.261 28.6537 119.807 28.1321 120.996 28.5066C122.264 28.9064 123.76 29.9509 124.85 30.7038C130.846 34.7945 135.835 40.1917 139.442 46.4885C140.63 48.5723 144.806 57.4565 144.27 59.4042C143.531 59.5471 143.221 59.537 142.649 60.0371C142.617 60.5413 142.742 61.0804 143.081 61.4638C146.349 65.1735 149.122 68.2414 151.546 72.6018C149.494 72.6482 144.758 72.3628 143.439 73.6866C143.367 74.2432 143.266 74.6787 143.689 75.1511C146.405 78.1854 148.151 80.0872 150.066 83.7808C148.44 83.799 146.578 83.565 145.449 84.7004C144.955 85.9182 145.443 86.9139 146.039 87.9912C147.388 90.4256 147.856 92.3326 148.267 95.0635C146.766 94.5556 145.092 93.6513 143.677 94.4687L143.504 95.2751C144.225 96.7239 145.512 95.8729 145.64 97.3669C146.402 106.295 146.584 117.686 141.527 125.377C141.169 123.576 140.928 121.164 139.54 119.969C139.305 119.926 139.048 119.879 138.768 119.827C137.231 122.217 135.992 125.03 134.042 126.888C129.19 131.511 123.316 133.9 116.951 135.581C120.501 132.997 123.232 131.043 125.523 127.187C131.346 117.381 128.755 107.399 123.084 98.4225L123.62 98.3516C128.939 97.631 133.208 96.2167 136.523 91.7259C140.943 85.561 141.559 77.7335 140.371 70.4255C136.508 46.674 118.029 31.7748 94.1121 35.3559C76.765 39.2219 65.4883 52.4382 62.4603 69.7989C61.2126 76.9518 61.6719 85.2234 66.0277 91.3526C69.4625 96.1857 74.0134 97.6045 79.6377 98.4868C79.1466 99.2417 78.6679 100.005 78.2027 100.776C73.5681 108.511 72.3475 118.241 76.7641 126.377C79.3682 131.174 82.8662 133.678 87.4471 136.418C78.6527 134.684 68.9586 131.814 64.0262 123.856C63.5401 123.072 61.7443 120.155 61.1611 119.856L60.5118 120.118C59.1467 121.717 59.0761 123.499 58.7414 125.573C53.3681 117.007 53.1775 106.817 53.9474 96.9448C53.9862 96.4477 55.398 96.2697 56.0467 95.2802L55.8579 94.5027L55.2493 94.1356C53.9391 94.035 52.5112 94.642 51.2388 95.0694C51.7639 91.2809 52.9595 89.3611 54.2149 85.8747C54.4452 85.235 53.9522 84.6581 53.5582 84.2012C52.4308 83.6118 50.6857 83.7782 49.3602 83.7886C51.2278 80.2108 53.252 78.1249 55.8179 75.0892C56.2334 74.5977 56.109 74.1474 55.9478 73.6175C54.3996 72.3946 49.9926 72.6084 47.8486 72.5658C49.4022 69.4937 51.2692 67.2233 53.5632 64.713C54.6146 63.5628 56.7303 61.5076 56.8816 60.0207C56.274 59.4628 56.0702 59.5816 55.1606 59.42C54.8425 57.8339 56.9468 52.8895 57.5535 51.2746C60.9913 42.1236 71.2931 31.297 80.3612 27.5362C81.8838 27.7594 80.6766 28.0696 82.0914 28.7817C83.1009 28.4384 84.7897 25.7028 85.5468 24.6999C87.5576 22.0359 89.5371 20.2526 92.2538 18.3045C92.8647 20.0361 93.9429 23.5901 94.9038 24.9374C95.9746 25.2961 96.3969 24.4894 97.2059 23.5818C100.665 19.7004 104.096 17.5916 108.721 15.3271Z" fill="#C85B1D"/>
+                    <!-- face torso ring left (no stroke) -->
+                    <path d="M98.6514 82.0792C106.785 81.5938 113.339 83.3482 119.797 87.1175C147.628 103.351 143.939 133.916 106.014 137.795C98.4777 138.588 90.8195 136.993 84.0608 134.465C50.9126 122.065 67.9257 87.4781 98.6514 82.0792Z" fill="#C85B1D"/>
+                    <!-- face torso ring right (no stroke) -->
+                    <path d="M95.6514 82.0792C103.785 81.5938 110.339 83.3482 116.797 87.1175C144.628 103.351 140.939 133.916 103.014 137.795C95.4777 138.588 87.8195 136.993 81.0608 134.465C47.9126 122.065 64.9257 87.4781 95.6514 82.0792Z" fill="#C85B1D"/>
+                    <!-- head detail (fill only, no stroke — internal sub-paths would bleed) -->
+                    <path d="M98.6877 34.2547C110.392 32.6052 124.066 39.169 131.388 48.1314C137.39 55.5225 141.297 64.7365 141.901 74.3219C142.762 88.0011 138.142 98.014 123.36 99C119.338 94.1534 117.076 92.4664 111.977 88.9788C137.336 99.9656 143.842 71.2507 131.22 60.3536C127.808 57.4509 123.383 56.0282 118.919 56.3994C114.439 56.7948 110.297 58.942 107.387 62.3758C104.489 65.8605 103.079 70.3464 103.463 74.8632C103.991 81.0734 107.104 84.9162 111.653 88.74C110.011 88.1216 108.407 87.5965 106.739 87.0504C101.018 85.3717 96.7393 86.5434 91.4224 88.655C93.6189 86.6923 95.4431 85.0994 97.0243 82.5705C101.937 74.7118 99.3037 63.4388 91.288 58.6443C87.4675 56.3851 82.9026 55.7512 78.6122 56.8848C74.1686 58.0568 70.3757 60.956 68.075 64.9384C63.8449 72.3324 64.8386 85.3516 73.1313 89.6331C78.5658 92.4384 83.5904 91.6385 89.1744 89.9674C84.4536 93.4835 83.3041 94.6305 79.3673 98.9831C68.785 98.3298 61.9133 91.9829 61.1401 81.456C59.3674 57.3205 74.561 36.8383 98.6877 34.2547Z" fill="#C85B1D"/>
+                    <!-- right eye socket fur (no stroke) -->
+                    <path d="M119.439 55.0259C141.999 53.8866 147.857 90.7463 121.925 92C117.18 91.5509 113.298 90.5049 109.47 87.6108C105.385 84.5298 102.741 80.0096 102.13 75.0496C101.541 70.2222 102.971 65.368 106.098 61.5521C109.662 57.2646 114.004 55.6387 119.439 55.0259Z" fill="#C85B1D"/>
+                    <!-- left eye socket fur (no stroke) -->
+                    <path d="M82.4611 53.0668C90.7929 52.2506 98.5538 59.0256 100.462 67.3299C101.67 72.4568 100.824 77.8736 98.1198 82.3413C94.6231 88.1424 90.1516 90.3711 84.0426 91.4351C59.8789 94.4829 57.0481 56.1205 82.4611 53.0668Z" fill="#C85B1D"/>
+                    <!-- belly skin -->
+                    <path class="bodyBGnormal" d="M71.4151 156.085C83.6045 155.227 91.2848 164.079 103.719 164.16C113.807 164.225 122.296 157.209 131.197 156.142C136.107 155.528 141.056 156.922 144.922 160.006C156.191 168.927 154.61 189.612 146.673 200.109C145.987 201.016 145.733 200.914 144.74 201L61.0155 200.995C53.8183 190.335 51.0132 176.196 58.1393 164.422C60.9818 159.726 66.1145 157.142 71.4151 156.085Z" fill="#E3C3A2"/>
+                </g>
+
+                <!-- ══ EARS (exact Figma export) ══ -->
+                <g class="earL">
+                    <g class="outerEar">
+                        <circle cx="47" cy="81" r="11.5" fill="#E3C3A2" stroke="#58230C" stroke-width="2.5"/>
+                        <path d="M46.3 76.9C44 76.9 42.2 78.8 42.2 81C42.2 83.3 44.1 85.1 46.3 85.1" fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                    <g class="earHair">
+                        <rect x="51" y="62" fill="#C85B1D" width="9" height="35" stroke="none"/>
+                        <path d="M53.4 60.8C48.5 65.4 45 70.2 42.8 75C46.2 74.9 49.6 74.9 52.9 75.1C48.9 78.8 46.1 82.7 44.7 86.7C46.8 86.7 48.9 86.7 51 86.9C48.4 91 47.2 95.2 47.3 99.4C48.5 98.7 50.7 98 52.5 97.5" fill="#C85B1D" stroke="#58230C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                </g>
+                <g class="earR">
+                    <g class="outerEar">
+                        <circle cx="153" cy="81" r="11.5" fill="#E3C3A2" stroke="#58230C" stroke-width="2.5"/>
+                        <path d="M153.7 76.9C156 76.9 157.8 78.8 157.8 81C157.8 83.3 155.9 85.1 153.7 85.1" fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                    <g class="earHair">
+                        <rect x="140" y="62" fill="#C85B1D" width="9" height="35" stroke="none"/>
+                        <path d="M146.6 60.8C151.5 65.4 155 70.2 157.2 75C153.8 74.9 150.4 74.9 147.1 75.1C151.1 78.8 153.9 82.7 155.3 86.7C153.2 86.7 151.1 86.7 149 86.9C151.6 91 152.8 95.2 152.7 99.4C151.5 98.7 149.3 98 147.5 97.5" fill="#C85B1D" stroke="#58230C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </g>
+                </g>
+
+                <!-- ══ FACE GROUP (everything that moves together when tracking email) ══ -->
+                <g class="faceGroup">
+
+                <!-- OCULOS fill (orange, covers area behind face when moving) -->
+                <path d="M97.1943 36.248C108.397 34.6721 121.311 40.7894 128.432 49.1904L128.767 49.5928L128.769 49.5947C134.513 56.6577 138.266 65.4761 138.847 74.6748C139.257 81.1756 138.377 86.9768 135.488 91.2969C132.564 95.6693 127.697 98.3549 120.532 98.832L120.316 98.8467L120.114 98.7705C119.697 98.6138 119.36 98.3005 119.107 98.0361C118.837 97.753 118.544 97.3928 118.237 97.0127C117.609 96.2346 116.829 95.2556 115.747 94.1777C113.599 92.0379 110.224 89.4761 104.583 87.6045C101.844 86.8018 100.455 86.3431 98.6973 86.4834C96.9241 86.625 94.7123 87.3916 90.5068 89.3672C85.1457 93.2708 83.8822 94.6534 80.2412 98.6719L79.918 99.0273L79.4385 98.998C74.2864 98.6805 69.8904 96.9257 66.6807 93.9004C63.4664 90.8707 61.5124 86.6331 61.1338 81.4883C59.4375 58.434 73.9983 38.7451 97.1943 36.248Z" fill="#C85B1D"/>
+
+                <!-- OCULOS outside stroke (mask hides inner half of stroke) -->
+                <defs>
+                    <mask id="oculosOutsideMask">
+                        <rect x="0" y="0" width="200" height="200" fill="white"/>
+                        <path d="M97.1943 36.248C108.397 34.6721 121.311 40.7894 128.432 49.1904L128.767 49.5928L128.769 49.5947C134.513 56.6577 138.266 65.4761 138.847 74.6748C139.257 81.1756 138.377 86.9768 135.488 91.2969C132.564 95.6693 127.697 98.3549 120.532 98.832L120.316 98.8467L120.114 98.7705C119.697 98.6138 119.36 98.3005 119.107 98.0361C118.837 97.753 118.544 97.3928 118.237 97.0127C117.609 96.2346 116.829 95.2556 115.747 94.1777C113.599 92.0379 110.224 89.4761 104.583 87.6045C101.844 86.8018 100.455 86.3431 98.6973 86.4834C96.9241 86.625 94.7123 87.3916 90.5068 89.3672C85.1457 93.2708 83.8822 94.6534 80.2412 98.6719L79.918 99.0273L79.4385 98.998C74.2864 98.6805 69.8904 96.9257 66.6807 93.9004C63.4664 90.8707 61.5124 86.6331 61.1338 81.4883C59.4375 58.434 73.9983 38.7451 97.1943 36.248Z" fill="black"/>
+                    </mask>
+                </defs>
+                <path mask="url(#oculosOutsideMask)" d="M97.1943 36.248C108.397 34.6721 121.311 40.7894 128.432 49.1904L128.767 49.5928L128.769 49.5947C134.513 56.6577 138.266 65.4761 138.847 74.6748C139.257 81.1756 138.377 86.9768 135.488 91.2969C132.564 95.6693 127.697 98.3549 120.532 98.832L120.316 98.8467L120.114 98.7705C119.697 98.6138 119.36 98.3005 119.107 98.0361C118.837 97.753 118.544 97.3928 118.237 97.0127C117.609 96.2346 116.829 95.2556 115.747 94.1777C113.599 92.0379 110.224 89.4761 104.583 87.6045C101.844 86.8018 100.455 86.3431 98.6973 86.4834C96.9241 86.625 94.7123 87.3916 90.5068 89.3672C85.1457 93.2708 83.8822 94.6534 80.2412 98.6719L79.918 99.0273L79.4385 98.998C74.2864 98.6805 69.8904 96.9257 66.6807 93.9004C63.4664 90.8707 61.5124 86.6331 61.1338 81.4883C59.4375 58.434 73.9983 38.7451 97.1943 36.248Z" fill="none" stroke="#58230C" stroke-width="4"/>
+
+                <!-- FACE (skin area) -->
+                <path class="face" d="M98.0469 86.2949C103.584 85.8845 108.036 87.4229 112.488 90.7812C122.236 98.1297 126.369 108.643 124.87 117.652C123.382 126.595 116.302 134.303 103.056 136.054L103.052 136.055C97.8992 136.755 92.601 135.35 87.8477 133.052C82.0999 130.273 78.5859 126.287 76.8271 121.831C75.0628 117.36 75.0342 112.338 76.4053 107.461C79.1504 97.6973 87.4402 88.735 98.0469 86.2949Z" fill="#E3C3A2" stroke="#58230C" stroke-width="2"/>
+                <!-- right eye socket skin -->
+                <path d="M117.435 58.0469C125.625 57.6324 130.916 64.3586 131.702 71.5801C132.093 75.1677 131.341 78.7497 129.349 81.4727C127.387 84.1546 124.152 86.1016 119.344 86.3613C115.747 86.0007 112.906 85.1813 110.101 82.9795V82.9785L109.82 82.7539C107.055 80.4753 105.238 77.2484 104.728 73.7051L104.681 73.3496C104.248 69.658 105.299 65.9453 107.602 63.0254C110.194 59.7877 113.331 58.5327 117.435 58.0469Z" fill="#E3C3A2" stroke="#58230C" stroke-width="2"/>
+                <!-- left eye socket skin -->
+                <path d="M82.2197 58.0469C88.3809 57.4712 94.254 62.327 95.6992 68.376L95.7012 68.3809C96.6133 72.1043 95.9741 76.0383 93.9316 79.2832L93.9307 79.2852C91.3034 83.4772 87.9855 85.1072 83.2207 86.1934C78.6389 86.7667 75.2096 85.4286 72.874 83.1455C70.5065 80.8312 69.1822 77.4657 69.0176 73.8975C68.6882 66.7608 72.9773 59.1661 82.2197 58.0469Z" fill="#E3C3A2" stroke="#58230C" stroke-width="2"/>
+
+                <!-- ClipPaths for eye sockets -->
+                <defs>
+                    <clipPath id="eyeSocketL">
+                        <path d="M82.2197 58.0469C88.3809 57.4712 94.254 62.327 95.6992 68.376L95.7012 68.3809C96.6133 72.1043 95.9741 76.0383 93.9316 79.2832L93.9307 79.2852C91.3034 83.4772 87.9855 85.1072 83.2207 86.1934C78.6389 86.7667 75.2096 85.4286 72.874 83.1455C70.5065 80.8312 69.1822 77.4657 69.0176 73.8975C68.6882 66.7608 72.9773 59.1661 82.2197 58.0469Z"/>
+                    </clipPath>
+                    <clipPath id="eyeSocketR">
+                        <path d="M117.435 58.0469C125.625 57.6324 130.916 64.3586 131.702 71.5801C132.093 75.1677 131.341 78.7497 129.349 81.4727C127.387 84.1546 124.152 86.1016 119.344 86.3613C115.747 86.0007 112.906 85.1813 110.101 82.9795V82.9785L109.82 82.7539C107.055 80.4753 105.238 77.2484 104.728 73.7051L104.681 73.3496C104.248 69.658 105.299 65.9453 107.602 63.0254C110.194 59.7877 113.331 58.5327 117.435 58.0469Z"/>
+                    </clipPath>
+                </defs>
+
+                <!-- EYEBROWS -->
+                <g class="eyebrow">
+                    <path d="M80.1764 62.0458C83.1669 61.7683 89.1188 62.7093 89.9013 66.0564C88.5896 66.9777 86.7429 64.3876 85.2063 63.8292C84.0536 63.4106 83.1931 63.3743 82.0011 63.274C75.9627 63.8387 75.5892 67.4028 73.4712 67.807L73 67.2135L73.139 66.5092C74.5825 64.4647 77.8297 62.8093 80.1764 62.0458Z" fill="#58230C"/>
+                    <path d="M114.757 62.0951C119.773 61.6114 123.404 62.9191 126.135 67.2702L125.763 67.9329L126.216 67.4944L126.234 67.6786L125.918 67.9296C124.804 67.8159 122.957 65.4952 121.075 64.3357C112.86 60.7737 112.738 66.8344 109.191 66.6484L109 66.2537C109.378 64.3452 113.018 62.7279 114.757 62.0951Z" fill="#58230C"/>
+                </g>
+
+                <!-- EYES (clipped to eye sockets) -->
+                <g class="eyeL" clip-path="url(#eyeSocketL)">
+                    <circle cx="83.5" cy="76.5" r="5.5" fill="#3F1808"/>
+                    <circle cx="81.5" cy="74" r="1.5" fill="white"/>
+                </g>
+                <g class="eyeR" clip-path="url(#eyeSocketR)">
+                    <circle cx="116.5" cy="76.5" r="5.5" fill="#3F1808"/>
+                    <circle cx="114.5" cy="74" r="1.5" fill="white"/>
+                </g>
+
+                <!-- NOSE -->
+                <g class="nose">
+                    <path d="M94.8677 92C96.0273 92.4806 98.4275 95.2135 98.6297 96.9803C98.4921 97.7663 98.621 97.4837 98.067 98C97.2387 94.1922 94.2639 97.1444 94 93.7219C94.276 92.7735 94.3394 92.6778 94.8677 92Z" fill="#58230C"/>
+                    <path d="M103.414 92.1854C103.976 92.2005 104.252 92.1837 104.688 92.6897C104.973 93.3924 104.997 93.485 105 94.3231C104.231 96.6043 102.571 95.5992 101.443 96.354C101.256 96.9673 101.212 97.2753 100.838 97.6434L100.548 97.5551L100.461 96.9087C100.742 95.1494 102.283 94.0001 103.414 92.1854Z" fill="#58230C"/>
+                </g>
+
+                <!-- MOUTH -->
+                <g class="mouth" transform="translate(0,-8)">
+                    <path class="mouthBG" fill="#58230C"
+                        d="M101.2,124c-0.4,0-1.4,0-1.8,0c-2.7-0.3-5.3-1.1-8-2.5c-0.7-0.3-0.9-1.2-0.6-1.8c0.2-0.5,0.7-0.7,1.2-0.7c0.2,0,0.5,0.1,0.6,0.2c3,1.5,5.8,2.3,8.6,2.3s5.7-0.7,8.6-2.3c0.2-0.1,0.4-0.2,0.6-0.2c0.5,0,1,0.3,1.2,0.7c0.4,0.7,0.1,1.5-0.6,1.9c-2.6,1.4-5.3,2.2-7.9,2.5C103.7,124,101.5,124,101.2,124z"/>
+                    <path style="display:none;" class="mouthSmallBG"
+                        d="M101.2,124c-0.4,0-1.4,0-1.8,0c-2.7-0.3-5.3-1.1-8-2.5c-0.7-0.3-0.9-1.2-0.6-1.8c0.2-0.5,0.7-0.7,1.2-0.7c0.2,0,0.5,0.1,0.6,0.2c3,1.5,5.8,2.3,8.6,2.3s5.7-0.7,8.6-2.3c0.2-0.1,0.4-0.2,0.6-0.2c0.5,0,1,0.3,1.2,0.7c0.4,0.7,0.1,1.5-0.6,1.9c-2.6,1.4-5.3,2.2-7.9,2.5C103.7,124,101.5,124,101.2,124z"/>
+                    <path style="display:none;" class="mouthMediumBG"
+                        d="M96,127.2c-4.5,0-8.2-3.7-8.2-8.2v-2c0-1.2,1-2.2,2.2-2.2h22c1.2,0,2.2,1,2.2,2.2v2c0,4.5-3.7,8.2-8.2,8.2H96z"/>
+                    <path style="display:none;" class="mouthLargeBG"
+                        d="M101,133.2c-9,0-16.2-7.3-16.2-16.2c0-2.3,1.9-4.2,4.2-4.2h24c2.3,0,4.2,1.9,4.2,4.2c0,9-7.2,16.2-16.2,16.2z"/>
+                    <defs>
+                        <path id="mouthMaskPath"
+                            d="M101.2,124c-0.4,0-1.4,0-1.8,0c-2.7-0.3-5.3-1.1-8-2.5c-0.7-0.3-0.9-1.2-0.6-1.8c0.2-0.5,0.7-0.7,1.2-0.7c0.2,0,0.5,0.1,0.6,0.2c3,1.5,5.8,2.3,8.6,2.3s5.7-0.7,8.6-2.3c0.2-0.1,0.4-0.2,0.6-0.2c0.5,0,1,0.3,1.2,0.7c0.4,0.7,0.1,1.5-0.6,1.9c-2.6,1.4-5.3,2.2-7.9,2.5C103.7,124,101.5,124,101.2,124z"/>
+                    </defs>
+                    <clipPath id="mouthMask"><use xlink:href="#mouthMaskPath" overflow="visible"/></clipPath>
+                    <g clip-path="url(#mouthMask)">
+                        <g class="tongue">
+                            <circle cx="101" cy="131" r="8" fill="#CC4A6C"/>
+                            <ellipse class="tongueHighlight" cx="101" cy="124.5" rx="3" ry="1.5" opacity=".1" fill="white"/>
+                        </g>
+                    </g>
+                    <path clip-path="url(#mouthMask)" class="tooth" style="fill:#FFFFFF;"
+                        d="M107,120h-4c-1.1,0-2-0.9-2-2v-2h8v2C109,119.1,108.1,120,107,120z"/>
+                    <path class="mouthOutline" fill="none" stroke="#58230C" stroke-width="2.5" stroke-linejoin="round"
+                        d="M101.2,124c-0.4,0-1.4,0-1.8,0c-2.7-0.3-5.3-1.1-8-2.5c-0.7-0.3-0.9-1.2-0.6-1.8c0.2-0.5,0.7-0.7,1.2-0.7c0.2,0,0.5,0.1,0.6,0.2c3,1.5,5.8,2.3,8.6,2.3s5.7-0.7,8.6-2.3c0.2-0.1,0.4-0.2,0.6-0.2c0.5,0,1,0.3,1.2,0.7c0.4,0.7,0.1,1.5-0.6,1.9c-2.6,1.4-5.3,2.2-7.9,2.5C103.7,124,101.5,124,101.2,124z"/>
+                </g>
+
+                </g><!-- end faceGroup -->
+
+                <!-- ══ ARMS (clipped to circle, hidden until password focus) ══ -->
+                <g class="arms" clip-path="url(#armMask)">
+                    <g class="armL" style="visibility:hidden;">
+                        <polygon fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            points="121.3,98.4 111,59.7 149.8,49.3 169.8,85.4"/>
+                        <path fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M134.4,53.5l19.3-5.2c2.7-.7,5.4.9,6.1,3.5.7,2.7-.9,5.4-3.5,6.1l-10.3,2.8"/>
+                        <path fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M150.9,59.4l26-7c2.7-.7,5.4.9,6.1,3.5.7,2.7-.9,5.4-3.5,6.1l-21.3,5.7"/>
+                        <g class="twoFingers">
+                            <path fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                d="M158.3,67.8l23.1-6.2c2.7-.7,5.4.9,6.1,3.5.7,2.7-.9,5.4-3.5,6.1l-23.1,6.2"/>
+                            <path fill="#E3C3A2" d="M180.1,65l2.2-.6c1.1-.3,2.2.3,2.4,1.4.3,1.1-.3,2.2-1.4,2.4l-2.2.6L180.1,65z"/>
+                            <path fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                                d="M160.8,77.5l19.4-5.2c2.7-.7,5.4.9,6.1,3.5.7,2.7-.9,5.4-3.5,6.1l-18.3,4.9"/>
+                            <path fill="#E3C3A2" d="M178.8,75.7l2.2-.6c1.1-.3,2.2.3,2.4,1.4.3,1.1-.3,2.2-1.4,2.4l-2.2.6L178.8,75.7z"/>
+                        </g>
+                        <path fill="#E3C3A2" d="M175.5,55.9l2.2-.6c1.1-.3,2.2.3,2.4,1.4.3,1.1-.3,2.2-1.4,2.4l-2.2.6L175.5,55.9z"/>
+                        <path fill="#E3C3A2" d="M152.1,50.4l2.2-.6c1.1-.3,2.2.3,2.4,1.4.3,1.1-.3,2.2-1.4,2.4l-2.2.6L152.1,50.4z"/>
+                        <path fill="#C85B1D" stroke="#58230C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M123.5,97.8c-41.4,14.9-84.1,30.7-108.2,35.5L1.2,81c33.5-9.9,71.9-16.5,111.9-21.8"/>
+                        <path fill="#C85B1D" stroke="#58230C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M108.5,60.4c7.7-5.3,14.3-8.4,22.8-13.2c-2.4,5.3-4.7,10.3-6.7,15.1c4.3.3,8.4.7,12.3,1.3c-4.2,5-8.1,9.6-11.5,13.9c3.1,1.1,6,2.4,8.7,3.8c-1.4,2.9-2.7,5.8-3.9,8.5c2.5,3.5,4.6,7.2,6.3,11c-4.9-.8-9-.7-16.2-2.7"/>
+                        <path fill="#C85B1D" stroke="#58230C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M94.5,103.8c-.6,4-3.8,8.9-9.4,14.7c-2.6-1.8-5-3.7-7.2-5.7c-2.5,4.1-6.6,8.8-12.2,14c-1.9-2.2-3.4-4.5-4.5-6.9c-4.4,3.3-9.5,6.9-15.4,10.8c-.2-3.4.1-7.1,1.1-10.9"/>
+                        <path fill="#C85B1D" stroke="#58230C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M97.5,63.9c-1.7-2.4-5.9-4.1-12.4-5.2c-.9,2.2-1.8,4.3-2.5,6.5c-3.8-1.8-9.4-3.1-17-3.8c.5,2.3,1.2,4.5,1.9,6.8c-5-.6-11.2-.9-18.4-1c2,2.9.9,3.5,3.9,6.2"/>
+                    </g>
+                    <g class="armR" style="visibility:hidden;">
+                        <path fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M265.4 97.3l10.4-38.6-38.9-10.5-20 36.1z"/>
+                        <path fill="#E3C3A2" stroke="#58230C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M252.4 52.4L233 47.2c-2.7-.7-5.4.9-6.1 3.5-.7 2.7.9 5.4 3.5 6.1l10.3 2.8M226 76.4l-19.4-5.2c-2.7-.7-5.4.9-6.1 3.5-.7 2.7.9 5.4 3.5 6.1l18.3 4.9M228.4 66.7l-23.1-6.2c-2.7-.7-5.4.9-6.1 3.5-.7 2.7.9 5.4 3.5 6.1l23.1 6.2M235.8 58.3l-26-7c-2.7-.7-5.4.9-6.1 3.5-.7 2.7.9 5.4 3.5 6.1l21.3 5.7"/>
+                        <path fill="#E3C3A2"
+                            d="M207.9 74.7l-2.2-.6c-1.1-.3-2.2.3-2.4 1.4-.3 1.1.3 2.2 1.4 2.4l2.2.6 1-3.8zM206.7 64l-2.2-.6c-1.1-.3-2.2.3-2.4 1.4-.3 1.1.3 2.2 1.4 2.4l2.2.6 1-3.8zM211.2 54.8l-2.2-.6c-1.1-.3-2.2.3-2.4 1.4-.3 1.1.3 2.2 1.4 2.4l2.2.6 1-3.8zM234.6 49.4l-2.2-.6c-1.1-.3-2.2.3-2.4 1.4-.3 1.1.3 2.2 1.4 2.4l2.2.6 1-3.8z"/>
+                        <path fill="#C85B1D" stroke="#58230C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M263.3 96.7c41.4 14.9 84.1 30.7 108.2 35.5l14-52.3C352 70 313.6 63.5 273.6 58.1"/>
+                        <path fill="#C85B1D" stroke="#58230C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"
+                            d="M278.2 59.3l-18.6-10 2.5 11.9-10.7 6.5 9.9 8.7-13.9 6.4 9.1 5.9-13.2 9.2 23.1-.9M284.5 100.1c-.4 4 1.8 8.9 6.7 14.8 3.5-1.8 6.7-3.6 9.7-5.5 1.8 4.2 5.1 8.9 10.1 14.1 2.7-2.1 5.1-4.4 7.1-6.8 4.1 3.4 9 7 14.7 11 1.2-3.4 1.8-7 1.7-10.9M314 66.7s5.4-5.7 12.6-7.4c1.7 2.9 3.3 5.7 4.9 8.6 3.8-2.5 9.8-4.4 18.2-5.7.1 3.1.1 6.1 0 9.2 5.5-1 12.5-1.6 20.8-1.9-1.4 3.9-2.5 8.4-2.5 8.4"/>
+                    </g>
+                </g>
+
+                </g><!-- end main clip -->
+                <defs><clipPath id="clip0_main"><rect width="200" height="200" fill="white"/></clipPath></defs>
+            </svg>
+        </div>
+    </div>
+
+    <div class="inputGroup inputGroup1">
+        <label for="loginEmail" id="loginEmailLabel">Email</label>
+        <input type="email" id="loginEmail" maxlength="254"/>
+        <p class="helper helper1">name@leoalvarenga.es</p>
+    </div>
+    <div class="inputGroup inputGroup2">
+        <label for="loginPassword" id="loginPasswordLabel">Password</label>
+        <input type="password" id="loginPassword"/>
+        <label id="showPasswordToggle" for="showPasswordCheck">Show
+            <input id="showPasswordCheck" type="checkbox"/>
+            <div class="indicator"></div>
+        </label>
+    </div>
+    <div class="inputGroup inputGroup3">
+        <button id="login" type="button">Log in</button>
+    </div>
+</form>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/kute.js@2.2.4/dist/kute.min.js"></script>
+
+<script>
+var emailLabel=document.querySelector('#loginEmailLabel'),
+    email=document.querySelector('#loginEmail'),
+    password=document.querySelector('#loginPassword'),
+    showPasswordCheck=document.querySelector('#showPasswordCheck'),
+    showPasswordToggle=document.querySelector('#showPasswordToggle'),
+    mySVG=document.querySelector('.svgContainer'),
+    twoFingers=document.querySelector('.twoFingers'),
+    armL=document.querySelector('.armL'),
+    armR=document.querySelector('.armR'),
+    eyeL=document.querySelector('.eyeL'),
+    eyeR=document.querySelector('.eyeR'),
+    nose=document.querySelector('.nose'),
+    mouth=document.querySelector('.mouth'),
+    mouthBG=document.querySelector('.mouthBG'),
+    mouthSmallBG=document.querySelector('.mouthSmallBG'),
+    mouthMediumBG=document.querySelector('.mouthMediumBG'),
+    mouthLargeBG=document.querySelector('.mouthLargeBG'),
+    mouthMaskPath=document.querySelector('#mouthMaskPath'),
+    mouthOutline=document.querySelector('.mouthOutline'),
+    tooth=document.querySelector('.tooth'),
+    tongue=document.querySelector('.tongue'),
+    face=document.querySelector('.face'),
+    faceGroup=document.querySelector('.faceGroup'),
+    eyebrow=document.querySelector('.eyebrow'),
+    outerEarL=document.querySelector('.earL .outerEar'),
+    outerEarR=document.querySelector('.earR .outerEar'),
+    earHairL=document.querySelector('.earL .earHair'),
+    earHairR=document.querySelector('.earR .earHair');
+
+var activeElement,curEmailIndex,screenCenter,svgCoords,emailCoords,emailScrollMax,
+    chinMin=.5,dFromC,mouthStatus="small",blinking,eyeScale=1,eyesCovered=false,
+    showPasswordClicked=false;
+var eyeLCoords,eyeRCoords,noseCoords,mouthCoords,eyeLAngle,eyeLX,eyeLY,
+    eyeRAngle,eyeRX,eyeRY,noseAngle,noseX,noseY,mouthAngle,mouthX,mouthY,
+    mouthR,faceX,faceY,faceSkew,eyebrowSkew,outerEarX,outerEarY;
+
+function setMouth(t){
+    var d=document.querySelector('.'+t).getAttribute('d');
+    KUTE.to(mouthBG,{path:d},{duration:600,easing:'easingCubicOut'}).start();
+    KUTE.to(mouthOutline,{path:d},{duration:600,easing:'easingCubicOut'}).start();
+    KUTE.to(mouthMaskPath,{path:d},{duration:600,easing:'easingCubicOut'}).start();
+}
+
+function calculateFaceMove(e){
+    var carPos=email.selectionEnd,
+        div=document.createElement('div'),
+        span=document.createElement('span'),
+        copyStyle=getComputedStyle(email),
+        caretCoords={};
+    if(carPos==null||carPos==0)carPos=email.value.length;
+    [].forEach.call(copyStyle,function(p){div.style[p]=copyStyle[p];});
+    div.style.position='absolute';
+    document.body.appendChild(div);
+    div.textContent=email.value.substr(0,carPos);
+    span.textContent=email.value.substr(carPos)||'.';
+    div.appendChild(span);
+    if(email.scrollWidth<=emailScrollMax){
+        caretCoords=getPosition(span);
+        dFromC=screenCenter-(caretCoords.x+emailCoords.x);
+        eyeLAngle=getAngle(eyeLCoords.x,eyeLCoords.y,emailCoords.x+caretCoords.x,emailCoords.y+25);
+        eyeRAngle=getAngle(eyeRCoords.x,eyeRCoords.y,emailCoords.x+caretCoords.x,emailCoords.y+25);
+        noseAngle=getAngle(noseCoords.x,noseCoords.y,emailCoords.x+caretCoords.x,emailCoords.y+25);
+        mouthAngle=getAngle(mouthCoords.x,mouthCoords.y,emailCoords.x+caretCoords.x,emailCoords.y+25);
+    }else{
+        eyeLAngle=getAngle(eyeLCoords.x,eyeLCoords.y,emailCoords.x+emailScrollMax,emailCoords.y+25);
+        eyeRAngle=getAngle(eyeRCoords.x,eyeRCoords.y,emailCoords.x+emailScrollMax,emailCoords.y+25);
+        noseAngle=getAngle(noseCoords.x,noseCoords.y,emailCoords.x+emailScrollMax,emailCoords.y+25);
+        mouthAngle=getAngle(mouthCoords.x,mouthCoords.y,emailCoords.x+emailScrollMax,emailCoords.y+25);
+    }
+    eyeLX=Math.cos(eyeLAngle)*4;eyeLY=Math.sin(eyeLAngle)*2;
+    eyeRX=Math.cos(eyeRAngle)*4;eyeRY=Math.sin(eyeRAngle)*2;
+    noseX=Math.cos(noseAngle)*5;noseY=Math.sin(noseAngle)*2;
+    mouthX=Math.cos(mouthAngle)*5;mouthY=Math.sin(mouthAngle)*1;
+    mouthR=Math.cos(mouthAngle)*5;
+    faceX=mouthX*.3;faceY=mouthY*.4;
+    faceSkew=Math.cos(mouthAngle)*4;
+    eyebrowSkew=Math.cos(mouthAngle)*20;
+    outerEarX=Math.cos(mouthAngle)*3;
+    outerEarY=Math.cos(mouthAngle)*4;
+
+    gsap.to(eyeL,1,{x:-eyeLX,y:-eyeLY,ease:"expo.out"});
+    gsap.to(eyeR,1,{x:-eyeRX,y:-eyeRY,ease:"expo.out"});
+    gsap.to(nose,1,{x:-noseX,y:-noseY,rotation:mouthR,transformOrigin:"center center",ease:"expo.out"});
+    gsap.to(mouth,1,{x:-mouthX,y:-mouthY,rotation:mouthR,transformOrigin:"center center",ease:"expo.out"});
+    gsap.to(faceGroup,1,{x:-faceX,y:-faceY,skewX:-faceSkew,transformOrigin:"center top",ease:"expo.out"});
+
+    document.body.removeChild(div);
+}
+
+function onEmailInput(e){
+    calculateFaceMove(e);
+    var v=email.value;curEmailIndex=v.length;
+    if(curEmailIndex>0){
+        if(v.includes("@")){
+            if(mouthStatus!=="large"){
+                mouthStatus="large";setMouth('mouthLargeBG');
+                if(tooth)gsap.to(tooth,1,{x:3,y:-2,ease:"expo.out"});
+                if(tongue)gsap.to(tongue,1,{y:2,ease:"expo.out"});
+                gsap.to([eyeL,eyeR],1,{scaleX:.85,scaleY:.85,ease:"expo.out",transformOrigin:"center center"});
+                eyeScale=.85;
+            }
+        }else{
+            if(mouthStatus!=="medium"){
+                mouthStatus="medium";setMouth('mouthMediumBG');
+                if(tooth)gsap.to(tooth,1,{x:0,y:0,ease:"expo.out"});
+                if(tongue)gsap.to(tongue,1,{y:1,ease:"expo.out"});
+                gsap.to([eyeL,eyeR],1,{scaleX:.85,scaleY:.85,ease:"expo.out"});
+                eyeScale=.85;
+            }
+        }
+    }else{
+        if(mouthStatus!=="small"){
+            mouthStatus="small";setMouth('mouthSmallBG');
+            if(tooth)gsap.to(tooth,1,{x:0,y:0,ease:"expo.out"});
+            if(tongue)gsap.to(tongue,1,{y:0,ease:"expo.out"});
+            gsap.to([eyeL,eyeR],1,{scaleX:1,scaleY:1,ease:"expo.out"});
+            eyeScale=1;
+        }
+    }
+}
+
+function onEmailFocus(e){activeElement="email";e.target.parentElement.classList.add("focusWithText");onEmailInput();}
+function onEmailBlur(e){activeElement=null;setTimeout(function(){if(activeElement==="email")return;if(e.target.value==="")e.target.parentElement.classList.remove("focusWithText");resetFace();},100);}
+function onEmailLabelClick(){activeElement="email";}
+function onPasswordFocus(){activeElement="password";if(!eyesCovered)coverEyes();}
+function onPasswordBlur(){activeElement=null;setTimeout(function(){if(activeElement==="toggle"||activeElement==="password")return;uncoverEyes();},100);}
+function onPasswordToggleFocus(){activeElement="toggle";if(!eyesCovered)coverEyes();}
+function onPasswordToggleBlur(){activeElement=null;if(!showPasswordClicked){setTimeout(function(){if(activeElement==="password"||activeElement==="toggle")return;uncoverEyes();},100);}}
+function onPasswordToggleMouseDown(){showPasswordClicked=true;}
+function onPasswordToggleMouseUp(){showPasswordClicked=false;}
+function onPasswordToggleChange(e){setTimeout(function(){if(e.target.checked){password.type="text";spreadFingers();}else{password.type="password";closeFingers();}},100);}
+function onPasswordToggleClick(e){e.target.focus();}
+
+function spreadFingers(){gsap.to(twoFingers,.35,{transformOrigin:"bottom left",rotation:30,x:-9,y:-2,ease:"power2.inOut"});}
+function closeFingers(){gsap.to(twoFingers,.35,{transformOrigin:"bottom left",rotation:0,x:0,y:0,ease:"power2.inOut"});}
+
+function coverEyes(){
+    gsap.killTweensOf([armL,armR]);
+    gsap.set([armL,armR],{visibility:"visible"});
+    gsap.to(armL,.45,{x:-93,y:7,rotation:0,ease:"quad.out"});
+    gsap.to(armR,.45,{x:-93,y:7,rotation:0,ease:"quad.out",delay:.1});
+    eyesCovered=true;
+}
+function uncoverEyes(){
+    gsap.killTweensOf([armL,armR]);
+    gsap.to(armL,1.35,{y:220,ease:"quad.out"});
+    gsap.to(armL,1.35,{rotation:105,ease:"quad.out",delay:.1});
+    gsap.to(armR,1.35,{y:220,ease:"quad.out"});
+    gsap.to(armR,1.35,{rotation:-105,ease:"quad.out",delay:.1,onComplete:function(){gsap.set([armL,armR],{visibility:"hidden"});}});
+    eyesCovered=false;
+}
+
+function resetFace(){
+    gsap.to([eyeL,eyeR],1,{x:0,y:0,ease:"expo.out"});
+    gsap.to(nose,1,{x:0,y:0,scaleX:1,scaleY:1,ease:"expo.out"});
+    gsap.to(mouth,1,{x:0,y:0,rotation:0,ease:"expo.out"});
+    gsap.to(faceGroup,1,{x:0,y:0,skewX:0,ease:"expo.out"});
+}
+
+function startBlinking(d){d=d?getRandomInt(d):1;blinking=gsap.to([eyeL,eyeR],.1,{delay:d,scaleY:0,yoyo:true,repeat:1,transformOrigin:"center center",onComplete:function(){startBlinking(12);}});}
+function stopBlinking(){blinking.kill();blinking=null;gsap.set([eyeL,eyeR],{scaleY:eyeScale});}
+function getRandomInt(m){return Math.floor(Math.random()*Math.floor(m));}
+function getAngle(x1,y1,x2,y2){return Math.atan2(y1-y2,x1-x2);}
+function getPosition(el){var x=0,y=0;while(el){if(el.tagName=="BODY"){x+=(el.offsetLeft-(el.scrollLeft||document.documentElement.scrollLeft)+el.clientLeft);y+=(el.offsetTop-(el.scrollTop||document.documentElement.scrollTop)+el.clientTop);}else{x+=(el.offsetLeft-el.scrollLeft+el.clientLeft);y+=(el.offsetTop-el.scrollTop+el.clientTop);}el=el.offsetParent;}return{x:x,y:y};}
+
+function initLoginForm(){
+    svgCoords=getPosition(mySVG);
+    emailCoords=getPosition(email);
+    screenCenter=svgCoords.x+(mySVG.offsetWidth/2);
+    // Updated coords to match new Figma eye positions
+    eyeLCoords={x:svgCoords.x+83.5,y:svgCoords.y+76.5};
+    eyeRCoords={x:svgCoords.x+116.5,y:svgCoords.y+76.5};
+    noseCoords={x:svgCoords.x+100,y:svgCoords.y+95};
+    mouthCoords={x:svgCoords.x+101,y:svgCoords.y+121};
+
+    email.addEventListener('focus',onEmailFocus);
+    email.addEventListener('blur',onEmailBlur);
+    email.addEventListener('input',onEmailInput);
+    emailLabel.addEventListener('click',onEmailLabelClick);
+    password.addEventListener('focus',onPasswordFocus);
+    password.addEventListener('blur',onPasswordBlur);
+    showPasswordCheck.addEventListener('change',onPasswordToggleChange);
+    showPasswordCheck.addEventListener('focus',onPasswordToggleFocus);
+    showPasswordCheck.addEventListener('blur',onPasswordToggleBlur);
+    showPasswordCheck.addEventListener('click',onPasswordToggleClick);
+    showPasswordToggle.addEventListener('mouseup',onPasswordToggleMouseUp);
+    showPasswordToggle.addEventListener('mousedown',onPasswordToggleMouseDown);
+
+    gsap.set(armL,{x:-93,y:220,rotation:105,transformOrigin:"top left"});
+    gsap.set(armR,{x:-93,y:220,rotation:-105,transformOrigin:"top right"});
+    gsap.set(mouth,{transformOrigin:"center center"});
+    startBlinking(5);
+    emailScrollMax=email.scrollWidth;
+}
+
+initLoginForm();
+</script>
+</body>
+</html>
